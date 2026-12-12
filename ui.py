@@ -1,4 +1,4 @@
-"""AquaAssist front end: the dusk dive.
+"""AquaAssist front end: the sunny dive.
 
 app.py does the lesson-plan work and runs the four steps (program, level, skills,
 plan). Everything about how it looks lives here and in assets/style.css, so the
@@ -81,7 +81,7 @@ def show_splash():
 # ------------------ Header ------------------
 
 def render_header(step):
-    """Logo, tagline, the four steps, the depth readout, and the scene overlays."""
+    """Logo, tagline, the four steps, and the depth readout, on one card."""
     current = [key for key, _ in STEPS].index(step)
     items = []
     for i, (_, label) in enumerate(STEPS):
@@ -92,7 +92,6 @@ def render_header(step):
         else:
             items.append(f"<li>{label}</li>")
     st.markdown(
-        '<div class="aa-scan" aria-hidden="true"></div>'
         f'{_img("dolphin_px.png", "aa-float")}'
         '<div class="aa-top">'
         '<div class="aa-brand">'

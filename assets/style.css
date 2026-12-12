@@ -1,0 +1,752 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap');
+
+/* AquaAssist: a sunny pixel dive.
+   Program -> Level -> Skills -> Plan is a descent: the surface slides up out of view as you go.
+   Everything you read sits on a cream card with navy text, so contrast never depends on the scene.
+   Sprites are drawn at 1x and shown at 4x, so they always render with nearest-neighbour. */
+
+:root {
+  --aa-ink: #0b2a4a;          /* main text: navy, 13:1 on cream */
+  --aa-ink-soft: #34506f;     /* secondary text: 7:1 on cream */
+  --aa-teal: #0a6a7a;         /* labels: 5.7:1 on cream */
+  --aa-cream: #fff7e0;
+  --aa-white: #ffffff;
+  --aa-sun: #ffd23f;
+  --aa-coral: #ff5d4a;
+  --aa-green: #3ddc84;
+  --aa-display: 'Press Start 2P', 'Courier New', monospace;
+  --aa-body: 'Pixelify Sans', 'Trebuchet MS', Verdana, sans-serif;
+  --aa-horizon: 26vh;          /* where the water surface sits; set per step */
+  --aa-sky-top: #62c8ff;
+  --aa-sky-bottom: #d4f5ff;
+}
+
+/* ---------- The scene: sunny sky over a bright sea ---------- */
+
+html {
+  min-height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--aa-sky-top) 0,
+    var(--aa-sky-bottom) calc(var(--aa-horizon) + 4px),
+    #3cc8de calc(var(--aa-horizon) + 4px),
+    #1b8fd0 70%,
+    #0c5aa8 100%
+  ) fixed;
+}
+
+body,
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stHeader"],
+section.main {
+  background: transparent !important;
+}
+
+/* Sailboat, sun, drifting clouds, and the wavy surface. The wave tile's deepest trough meets the sky/sea boundary. */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+  background-image: url("asset:sailboat.png"), url("asset:sun.png"), url("asset:clouds.png"), url("asset:waves.png");
+  background-repeat: no-repeat, no-repeat, repeat-x, repeat-x;
+  background-position:
+    9vw calc(var(--aa-horizon) - 138px),
+    calc(100% - 12vw) calc(var(--aa-horizon) - 215px),
+    0 calc(var(--aa-horizon) - 190px),
+    0 calc(var(--aa-horizon) - 12px);
+  image-rendering: pixelated;
+  animation: aa-sky 300s linear infinite;
+}
+
+@keyframes aa-sky {
+  from {
+    background-position:
+      9vw calc(var(--aa-horizon) - 138px),
+      calc(100% - 12vw) calc(var(--aa-horizon) - 215px),
+      0 calc(var(--aa-horizon) - 190px),
+      0 calc(var(--aa-horizon) - 12px);
+  }
+  to {
+    background-position:
+      9vw calc(var(--aa-horizon) - 138px),
+      calc(100% - 12vw) calc(var(--aa-horizon) - 215px),
+      1600px calc(var(--aa-horizon) - 190px),
+      0 calc(var(--aa-horizon) - 12px);
+  }
+}
+
+/* Sandy seabed with coral, seaweed and starfish */
+html::after {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 168px;
+  z-index: -3;
+  pointer-events: none;
+  background: url("asset:seabed.png") repeat-x 0 100%;
+  image-rendering: pixelated;
+}
+
+/* Fish and friends: one lane swims right, the other swims left */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: url("asset:swimmers_right.png"), url("asset:swimmers_left.png");
+  background-repeat: repeat-x, repeat-x;
+  background-position: 0 30%, 0 60%;
+  image-rendering: pixelated;
+  animation: aa-drift 190s linear infinite;
+}
+
+/* Rising bubbles */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("asset:bubbles.png") repeat 0 0;
+  image-rendering: pixelated;
+  opacity: 0.8;
+  animation: aa-rise 60s linear infinite;
+}
+
+@keyframes aa-drift {
+  from { background-position: 0 30%, 0 60%; }
+  to   { background-position: 2400px 30%, -2400px 60%; }
+}
+@keyframes aa-rise { to { background-position: 0 -800px; } }
+
+/* The dolphin floats at the side */
+.aa-float {
+  position: fixed;
+  right: 4vw;
+  top: max(16vh, calc(var(--aa-horizon) + 8vh));
+  width: 6rem;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  image-rendering: pixelated;
+  animation: aa-bob 3.2s steps(3) infinite alternate;
+}
+
+@keyframes aa-bob { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+
+/* ---------- Page chrome ---------- */
+
+[data-testid="stMainBlockContainer"],
+.block-container {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 10rem;
+}
+
+[data-testid="stToolbar"] { right: 0.5rem; }
+
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp h1, .stApp h2, .stApp h3,
+.stApp button p,
+.stApp summary p,
+.stApp [data-testid="stCaptionContainer"] {
+  font-family: var(--aa-body);
+  color: var(--aa-ink);
+}
+
+.stApp p { font-size: 1.25rem; line-height: 1.3; }
+
+/* ---------- Cards: cream, with a navy pixel border and a hard shadow ---------- */
+
+.aa-top,
+.aa-loader,
+[class*="st-key-aa-panel"] {
+  background: var(--aa-cream);
+  color: var(--aa-ink);
+  box-shadow: 0 -4px 0 0 var(--aa-ink), 0 4px 0 0 var(--aa-ink),
+              -4px 0 0 0 var(--aa-ink), 4px 0 0 0 var(--aa-ink),
+              12px 12px 0 0 rgba(11, 42, 74, 0.28);
+}
+
+.aa-top { padding: 1.4rem 1.6rem 1.5rem; margin: 0.4rem 4px 1.8rem; }
+
+[class*="st-key-aa-panel"] {
+  padding: 1.6rem 1.6rem 1.8rem;
+  gap: 1.2rem;
+  margin: 0 4px 1.8rem;
+}
+
+/* ---------- Header ---------- */
+
+.aa-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+}
+
+.aa-logo {
+  font-family: var(--aa-display);
+  font-size: clamp(1.25rem, 4.4vw, 2rem);
+  line-height: 1.3;
+  color: var(--aa-ink);
+  text-shadow: 3px 3px 0 var(--aa-sun), 6px 6px 0 var(--aa-coral);
+}
+
+.aa-meta {
+  font-family: var(--aa-body);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--aa-ink-soft);
+}
+
+.aa-tagline {
+  margin: 0.9rem 0 0;
+  font-family: var(--aa-body);
+  font-size: 1.35rem;
+  color: var(--aa-ink-soft);
+}
+
+.aa-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+  margin: 1.2rem 0 0.2rem;
+}
+
+.aa-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: aa-step;
+}
+
+.aa-steps li {
+  counter-increment: aa-step;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.4rem;
+  border: 3px solid var(--aa-ink);
+  background: var(--aa-white);
+  font-family: var(--aa-body);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--aa-ink-soft);
+}
+
+.aa-steps li::before {
+  content: counter(aa-step);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--aa-ink);
+  color: var(--aa-white);
+  font-family: var(--aa-display);
+  font-size: 0.6rem;
+}
+
+.aa-steps li.is-done { color: var(--aa-ink); }
+.aa-steps li.is-done::before {
+  content: "";
+  background: var(--aa-green) url("asset:check.png") no-repeat center / 14px 11px;
+  border: 2px solid var(--aa-ink);
+  box-sizing: border-box;
+  image-rendering: pixelated;
+}
+
+.aa-steps li.is-current {
+  background: var(--aa-sun);
+  color: var(--aa-ink);
+}
+
+.aa-depth {
+  padding: 0.35rem 0.7rem;
+  border: 3px solid var(--aa-ink);
+  background: #bfeaff;
+  font-family: var(--aa-display);
+  font-size: 0.65rem;
+  color: var(--aa-ink);
+}
+
+/* ---------- Headings and labels ---------- */
+
+.aa-heading {
+  font-family: var(--aa-body);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 3.4vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--aa-ink);
+}
+
+.aa-hint {
+  margin: 0.3rem 0 0;
+  font-family: var(--aa-body);
+  font-size: 1.25rem;
+  color: var(--aa-ink-soft);
+}
+
+.aa-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.6rem 0 0;
+  font-family: var(--aa-body);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--aa-teal);
+}
+
+.aa-label::after {
+  content: "";
+  flex: 1;
+  border-top: 3px dotted #7fb3d1;
+}
+
+/* Big pixel numerals for lesson time and skill count */
+.aa-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 3rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.aa-stat { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.aa-big {
+  font-family: var(--aa-display);
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  line-height: 1;
+  color: var(--aa-ink);
+  text-shadow: 4px 4px 0 var(--aa-sun);
+}
+
+.aa-unit {
+  margin-left: 0.7rem;
+  font-family: var(--aa-body);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--aa-teal);
+  text-shadow: none;
+}
+
+.aa-cap {
+  font-family: var(--aa-body);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--aa-ink-soft);
+}
+
+.aa-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--aa-body);
+  font-size: 1.3rem;
+  color: var(--aa-ink);
+}
+
+.aa-list li {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.3rem 0;
+  border-bottom: 2px dotted #b9d6e6;
+}
+
+.aa-list li::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.6rem;
+  background: var(--aa-coral);
+}
+
+.aa-count {
+  margin: 0;
+  font-family: var(--aa-body);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--aa-ink-soft);
+}
+
+/* ---------- Grids ---------- */
+
+[class*="st-key-aa-grid"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.1rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+[class*="st-key-aa-grid-prog"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+[class*="st-key-aa-grid-num"] { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+
+[class*="st-key-aa-actions"] {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
+}
+
+/* ---------- Pixel buttons ---------- */
+
+[class*="st-key-aa-prog-"],
+[class*="st-key-aa-num-"],
+[class*="st-key-aa-skill-"],
+[class*="st-key-aa-recent-"] {
+  width: 100% !important;
+}
+
+[class*="st-key-aa-prog-"] .stButton,
+[class*="st-key-aa-num-"] .stButton,
+[class*="st-key-aa-skill-"] .stButton,
+[class*="st-key-aa-recent-"] .stButton,
+[class*="st-key-aa-prog-"] [data-testid="stButton"],
+[class*="st-key-aa-num-"] [data-testid="stButton"],
+[class*="st-key-aa-skill-"] [data-testid="stButton"],
+[class*="st-key-aa-recent-"] [data-testid="stButton"] {
+  width: 100%;
+}
+
+[class*="st-key-aa-prog-"] button,
+[class*="st-key-aa-num-"] button,
+[class*="st-key-aa-skill-"] button,
+[class*="st-key-aa-recent-"] button,
+[class*="st-key-aa-nav-"] button,
+[class*="st-key-aa-go"] button,
+[class*="st-key-aa-download"] button {
+  position: relative;
+  width: 100%;
+  min-height: 3.2rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--aa-ink);
+  border-radius: 0;
+  background: var(--aa-white);
+  color: var(--aa-ink);
+  font-family: var(--aa-body);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.1;
+  box-shadow: none;
+  transition: none;
+  /* notched, pixel corners */
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+
+[class*="st-key-aa-prog-"] button p,
+[class*="st-key-aa-num-"] button p,
+[class*="st-key-aa-skill-"] button p,
+[class*="st-key-aa-recent-"] button p,
+[class*="st-key-aa-nav-"] button p,
+[class*="st-key-aa-go"] button p,
+[class*="st-key-aa-download"] button p {
+  font-family: var(--aa-body);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: inherit;
+}
+
+/* Programs and level numbers are the big, friendly choices */
+[class*="st-key-aa-prog-"] button,
+[class*="st-key-aa-num-"] button { min-height: 3.8rem; }
+
+[class*="st-key-aa-prog-"] button p { font-size: 1.6rem; font-weight: 700; }
+
+[class*="st-key-aa-num-"] button p {
+  font-family: var(--aa-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+[class*="st-key-aa-prog-"] button:hover,
+[class*="st-key-aa-num-"] button:hover,
+[class*="st-key-aa-skill-off-"] button:hover,
+[class*="st-key-aa-recent-"] button:hover,
+[class*="st-key-aa-nav-"] button:hover {
+  background: var(--aa-sun);
+  color: var(--aa-ink);
+}
+
+[class*="st-key-aa-prog-"] button:active,
+[class*="st-key-aa-num-"] button:active,
+[class*="st-key-aa-skill-"] button:active,
+[class*="st-key-aa-recent-"] button:active,
+[class*="st-key-aa-nav-"] button:active,
+[class*="st-key-aa-go"] button:active,
+[class*="st-key-aa-download"] button:active {
+  transform: translateY(3px);
+}
+
+/* Focus ring is drawn inside the button because the pixel corners clip anything outside it:
+   a navy ring with a white gap, visible on every button color. */
+[class*="st-key-aa-prog-"] button:focus-visible,
+[class*="st-key-aa-num-"] button:focus-visible,
+[class*="st-key-aa-skill-"] button:focus-visible,
+[class*="st-key-aa-recent-"] button:focus-visible,
+[class*="st-key-aa-nav-"] button:focus-visible,
+[class*="st-key-aa-go"] button:focus-visible,
+[class*="st-key-aa-download"] button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--aa-white), inset 0 0 0 6px var(--aa-ink);
+}
+
+/* Skills read as checkboxes: an empty square when off, green with a check when on. */
+[class*="st-key-aa-skill-"] button {
+  justify-content: flex-start;
+  padding-left: 3.1rem;
+  text-align: left;
+}
+
+[class*="st-key-aa-skill-"] button::before {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: -0.6rem;
+  box-sizing: border-box;
+  border: 3px solid var(--aa-ink);
+  background: var(--aa-white);
+}
+
+[class*="st-key-aa-skill-on-"] button { background: var(--aa-green); }
+
+[class*="st-key-aa-skill-on-"] button:hover { background: #6ae9a2; color: var(--aa-ink); }
+
+[class*="st-key-aa-skill-on-"] button::before {
+  background: var(--aa-white) url("asset:check.png") no-repeat center / 12px 9px;
+  image-rendering: pixelated;
+}
+
+/* Main actions: coral */
+[class*="st-key-aa-go"] button,
+[class*="st-key-aa-download"] button {
+  width: auto;
+  min-width: 15rem;
+  background: var(--aa-coral);
+  color: var(--aa-ink);
+  font-weight: 700;
+}
+
+[class*="st-key-aa-go"] button:hover,
+[class*="st-key-aa-download"] button:hover {
+  background: #ff8576;
+  color: var(--aa-ink);
+}
+
+[class*="st-key-aa-go"] button:disabled {
+  border-color: #4a5b73;
+  background: #d7dfeb;
+  color: #4a5b73;
+  cursor: not-allowed;
+}
+
+/* Quiet navigation buttons */
+[class*="st-key-aa-nav-"] button {
+  width: auto;
+  min-height: 2.7rem;
+  padding: 0.3rem 1.1rem;
+}
+
+[class*="st-key-aa-recent-"] button { justify-content: flex-start; text-align: left; }
+[class*="st-key-aa-recent-"] button p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ---------- Plan preview, notes, expander ---------- */
+
+.aa-frame {
+  padding: 4px;
+  background: var(--aa-ink);
+}
+
+.aa-frame iframe { display: block; border: 0; background: #fff; }
+
+/* Notes: white boxes with navy text and a color stripe, whatever the Streamlit theme is */
+[data-testid="stAlert"] {
+  border: 3px solid var(--aa-ink);
+  border-radius: 0;
+  background: var(--aa-white) !important;
+}
+
+[data-testid="stAlert"],
+[data-testid="stAlert"] * { color: var(--aa-ink) !important; }
+
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) { border-left: 14px solid #1fae5f; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"])    { border-left: 14px solid #1b8fd0; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) { border-left: 14px solid #e6a100; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"])   { border-left: 14px solid #e0452f; }
+
+[data-testid="stExpander"] {
+  border: 3px solid var(--aa-ink);
+  border-radius: 0;
+  background: var(--aa-white);
+}
+
+[data-testid="stExpander"] summary p {
+  font-family: var(--aa-body);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--aa-ink);
+}
+
+/* ---------- Loader: dolphin with three popping bubbles ---------- */
+
+.aa-loader {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  width: fit-content;
+  margin: 0 4px 1.8rem;
+  padding: 1.2rem 1.6rem;
+}
+
+.aa-loader .aa-mascot {
+  width: 6rem;
+  height: auto;
+  image-rendering: pixelated;
+  animation: aa-bob 1s steps(2) infinite alternate;
+}
+
+.aa-bubbles { display: flex; gap: 0.8rem; padding-bottom: 0.5rem; }
+
+.aa-bubble {
+  width: 36px;
+  height: 36px;
+  background: url("asset:bubble.png") no-repeat center / contain;
+  image-rendering: pixelated;
+  transform: scale(0);
+  animation: aa-pop 1.8s steps(10) infinite;
+}
+.aa-bubble:nth-child(2) { animation-delay: 0.25s; }
+.aa-bubble:nth-child(3) { animation-delay: 0.5s; }
+
+/* Grow in, hold, burst, reset. */
+@keyframes aa-pop {
+  0%   { transform: scale(0);   opacity: 0; }
+  18%  { transform: scale(1.2); opacity: 1; }
+  30%  { transform: scale(1);   opacity: 1; }
+  68%  { transform: scale(1);   opacity: 1; }
+  80%  { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(0);   opacity: 0; }
+}
+
+.aa-loader-text {
+  margin: 0 0 0.6rem;
+  font-family: var(--aa-body);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--aa-ink);
+}
+
+/* ---------- First-load splash ---------- */
+
+.aa-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2rem;
+  background: linear-gradient(180deg, #62c8ff 0%, #9be8f5 55%, #3cc8de 100%);
+  animation: aa-fade-in 0.3s ease both, aa-splash-out 0.5s ease 1.75s forwards;
+}
+
+.aa-splash-title {
+  font-family: var(--aa-display);
+  font-size: clamp(1.4rem, 6vw, 2.6rem);
+  color: var(--aa-ink);
+  text-shadow: 3px 3px 0 var(--aa-sun), 6px 6px 0 var(--aa-coral);
+}
+
+.aa-splash .aa-mascot {
+  width: 9rem;
+  height: auto;
+  image-rendering: pixelated;
+  animation: aa-bob 1s steps(2) infinite alternate;
+}
+
+.aa-splash-bar {
+  position: relative;
+  width: min(18rem, 70vw);
+  height: 1.5rem;
+  border: 3px solid var(--aa-ink);
+  background: var(--aa-white);
+}
+
+.aa-splash-bar::after {
+  content: "";
+  position: absolute;
+  top: 3px; bottom: 3px; left: 3px;
+  width: 0;
+  background: repeating-linear-gradient(90deg, var(--aa-coral) 0 12px, transparent 12px 16px);
+  animation: aa-fill 1.7s steps(10) forwards;
+}
+
+@keyframes aa-fill { to { width: calc(100% - 6px); } }
+@keyframes aa-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aa-splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .aa-float { display: none; }
+}
+
+@media (max-width: 900px) {
+  /* no sailboat or sun on narrow screens: keep the clouds and the surface */
+  html::before {
+    background-image: url("asset:clouds.png"), url("asset:waves.png");
+    background-repeat: repeat-x, repeat-x;
+    background-position: 0 calc(var(--aa-horizon) - 190px), 0 calc(var(--aa-horizon) - 12px);
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"],
+  .block-container { padding: 1.25rem 0.75rem 9rem; }
+  .aa-top, [class*="st-key-aa-panel"] { padding: 1.1rem 1rem 1.3rem; }
+  [class*="st-key-aa-go"] button,
+  [class*="st-key-aa-download"] button { width: 100%; }
+  html::after { height: 110px; }
+}
+
+/* ---------- Reduced motion: a still scene, no splash ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html::before, body::before, body::after, .aa-float, .aa-loader .aa-mascot { animation: none; }
+  .aa-bubble { animation: none; transform: none; }
+  .aa-splash { display: none; }
+}
